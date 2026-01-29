@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ระบบรายงานการผลิต น้ำตาลราชบุรี 68/69</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body
+ { 
+            font-family: 'Prompt', sans-serif; 
+            background: #f8fafc;
+            background-attachment: fixed;
+            overflow-x: hidden; 
+        }
+        
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.9); 
+            backdrop-filter: blur(10px); 
+            border-radius: 20px; 
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .featured-row-card {
+            border: 1px solid rgba(255, 255, 255, 1);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .featured-row-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, transparent 50%, rgba(255,255,255,0.4) 50%);
+            pointer-events: none;
+        }
+
+        .card-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            opacity: 0.8;
+        }
+
+        .card-value {
+            font-family: 'Prompt', sans-serif;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .featured-row-card .card-value {
+            font-size: 1.875rem; 
+            letter-spacing: -0.02em;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .featured-card:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); 
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .main-nav {
+            background: #022c22;
+        }
+        
+        .nav-item {
+            color: rgba(255, 255, 255, 0.9); 
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            transition: all 0.3s;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            letter-spacing: 0.01em;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: scale(1.02);
+        }
+        
+        .nav-item.nav-active {
+            color: white;
+            background: rgba(255, 255, 255, 0.25);
+            font-weight: 800; 
+            text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .inner-stats-box {
+            background: rgba(248, 250, 252, 0.8);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 14px;
+        }
+
+        .target-remaining {
+            font-size: 9px;
+            font-weight: 700;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .yield-bg-gradient {
+            background: linear-gradient(90deg, #064e3b 0%, #065f46 100%);
+        }
+
+        .balance-bg-gradient {
+            background: linear-gradient(90deg, #bef264 0%, #a3e635 100%);
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .custom-table th {
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            padding: 10px 8px;
+            border-bottom: 2px solid rgba(0,0,0,0.1);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            white-space: nowrap;
+        }
+        .custom-table th:last-child {
+            border-right: none;
+        }
+        .custom-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            border-right: 1px solid rgba(0,0,0,0.02);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .custom-table td:last-child {
+            border-right: none;
+        }
+
+        .th-green-dark { background-color: #064e3b !important; }
+        .td-green-light { background-color: #ecfdf5 !important; }
+        
+        .th-orange { background-color: #f97316 !important; }
+        .td-orange-light { background-color: #fff7ed !important; }
+        
+        .th-yellow { background-color: #eab308 !important; color: #422006 !important; }
+        .td-yellow-light { background-color: #fefce8 !important; }
+        
+        .th-blue { background-color: #0ea5e9 !important; }
+        .td-blue-light { background-color: #f0f9ff !important; }
+
+        .scroll-container-3 {
+            width: 100%;
+            overflow-x: auto;
+            position: relative;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            background: #fff;
+            scrollbar-width: auto;
+            scrollbar-color: #475569 #f1f5f9;
+        }
+
+        .scroll-container-3::-webkit-scrollbar {
+            height: 12px;
+        }
+
+        .scroll-container-3::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .scroll-container-3::-webkit-scrollbar-thumb {
+            background-color: #475569;
+            border-radius: 20px;
+            border: 3px solid #f1f5f9;
+        }
+
+        .empty-grid-table {
+            width: max-content; 
+            min-width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        .empty-grid-table th, .empty-grid-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6px 4px;
+            text-align: center;
+            min-width: 80px;
+            height: 32px;
+        }
+        
+        #grid-body-3 td, #grid-body-4 td {
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .summary-row td {
+            background-color: #f1f5f9 !important;
+            font-weight: 900 !important;
+            font-size: 12px !important;
+            border-top: 2px solid #334155 !important;
+            color: #2563eb !important;
+        }
+        
+        .summary-row td:first-child, .summary-row td:nth-child(2) {
+            color: #1e293b !important;
+            text-align: center;
+        }
+
+        @keyframes pulse-soft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+        @keyframes rotate-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes bounce-subtle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        
+        .icon-animate-pulse { animation: pulse-soft 2.5s infinite ease-in-out; display: inline-block; }
+        .icon-animate-rotate { animation: rotate-slow 10s infinite linear; display: inline-block; }
+        .icon-animate-bounce { animation: bounce-subtle 2s infinite ease-in-out; display: inline-block; }
+
+        .diff-red { color: #ff0000 !important; font-weight: 800; }
+        .diff-blue { color: #0000ff !important; font-weight: 800; }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        .balance-item-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 4px;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding: 6px 0;
+        }
+        .balance-item-grid:last-child { border-bottom: none; }
+
+        /* Styles for Section 5 Visuals */
+        .tank-container {
+            position: relative;
+            width: 80px;
+            height: 120px;
+            background: #e2e8f0;
+            border: 3px solid #64748b;
+            border-radius: 8px 8px 15px 15px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        .tank-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            transition: height 1s ease-out;
+        }
+        .molasses-fill { background: linear-gradient(to top, #1e293b, #475569); }
+        .sugar-fill { background: linear-gradient(to top, #f59e0b, #fbbf24); }
+        .vhp-fill { background: linear-gradient(to top, #ea580c, #f97316); }
+        .raw-fill { background: linear-gradient(to top, #78350f, #92400e); }
+        
+        .tank-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 10px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+
+        /* ตารางโหลดขนถ่ายในส่วนที่ 5 - ปรับปรุงใหม่ */
+        .loading-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 15px;
+            font-size: 9px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .loading-table th {
+            padding: 8px 4px;
+            color: white;
+            font-weight: 800;
+            line-height: 1.2;
+            vertical-align: middle;
+            text-align: center;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+        .loading-table th:last-child { border-right: none; }
+        .loading-table td {
+            padding: 10px 4px;
+            text-align: center;
+            font-weight: 700;
+            height: 32px;
+            border-right: 1px solid rgba(0,0,0,0.03);
+        }
+        .loading-table td:last-child { border-right: none; }
+
+        /* สีตารางตามประเภทสินค้า */
+        .table-raw-sugar th { background-color: #78350f; }
+        .table-raw-sugar td { background-color: #fffbeb; color: #78350f; }
+        
+        .table-golden-sugar th { background-color: #d97706; }
+        .table-golden-sugar td { background-color: #fffaf0; color: #92400e; }
+        
+        .table-vhp-sugar th { background-color: #ea580c; }
+        .table-vhp-sugar td { background-color: #fff7ed; color: #9a3412; }
+        
+        .table-molasses th { background-color: #1e293b; }
+        .table-molasses td { background-color: #f8fafc; color: #0f172a; }
+
+        /* CSS เพิ่มเติมสำหรับโหมดแก้ไข */
+        [contenteditable="true"] {
+            outline: 2px dashed #3b82f6;
+            background-color: rgba(59, 130, 246, 0.05);
+            padding: 0 2px;
+            border-radius: 4px;
+            cursor: text;
+        }
+        
+        [contenteditable="true"]:focus {
+            background-color: rgba(59, 130, 246, 0.15);
+            outline: 2px solid #2563eb;
+        }
+
+        #edit-toggle-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        #edit-toggle-btn:hover { transform: scale(1.1); }
+        #edit-toggle-btn.editing { background-color: #ef4444; }
+
+
+    </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+    <!-- ปุ่มเปิดปิดโหมดแก้ไข -->
+    <button id="edit-toggle-btn" onclick="toggleEditMode()" class="bg-blue-600 text-white p-4 rounded-full flex items-center justify-center gap-2 font-bold shadow-2xl">
+        <i class="fa-solid fa-pen-to-square" id="edit-icon"></i>
+        <span id="edit-text">เปิดโหมดแก้ไขข้อมูล</span>
+    </button>
+
+    <nav class="sticky top-0 z-50 main-nav shadow-lg border-b border-emerald-950/50">
+        <div class="max-w-[1600px] mx-auto px-4 py-2 flex flex-col lg:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3 w-full lg:w-auto">
+                <div class="flex-shrink-0 h-10 w-10 bg-white rounded-xl overflow-hidden p-1 flex items-center justify-center shadow-inner">
+                    <img id="main-logo-img" src="Logo-R.png" alt="โลโก้ราชบุรี" class="h-full w-full object-contain" 
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div id="rsc2-logo" style="display:none;" class="h-full w-full items-center justify-center font-black text-sm text-emerald-500 icon-animate-bounce">RSC2</div>
+                </div>
+                <div class="overflow-hidden">
+                    <h1 class="text-xs md:text-sm font-black text-white leading-tight uppercase truncate">บริษัท น้ำตาลราชบุรี จำกัด (กาญจนบุรี)</h1>
+                    <p class="text-[9px] font-bold text-emerald-300 uppercase tracking-widest opacity-80">Production Dashboard 68/69</p>
+                </div>
+            </div>
+            
+            <div id="nav-container" class="flex overflow-x-auto w-full no-scrollbar lg:w-auto justify-start lg:justify-end gap-1 text-[11px] md:text-[12px]">
+                <button onclick="showTab('sec1')" id="btn-sec1" class="nav-item whitespace-nowrap font-bold nav-active">ข้อมูลการผลิต</button>
+                <button onclick="showTab('sec2')" id="btn-sec2" class="nav-item whitespace-nowrap font-bold">ดัชนีตัวชี้วัด (KPI)</button>
+                <button onclick="showTab('sec3')" id="btn-sec3" class="nav-item whitespace-nowrap font-bold">ข้อมูลแผน/จริง (RSC)</button>
+                <button onclick="showTab('sec4')" id="btn-sec4" class="nav-item whitespace-nowrap font-bold">ข้อมูลแผน/จริง (KBE)</button>
+                <button onclick="showTab('sec5')" id="btn-sec5" class="nav-item whitespace-nowrap font-bold">คลังสินค้าและการโหลดขนถ่าย</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-[1600px] mx-auto p-4 md:p-6 lg:p-8">
+        
+        <!-- ส่วนที่ 1 : ข้อมูลการผลิต -->
+        <div id="sec1" class="tab-content active space-y-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3">
+                <div>
+                    <h2 class="text-xl md:text-3xl font-black text-slate-800 uppercase leading-none tracking-tight">สรุปข้อมูล <span class="day-color-text">การผลิตประจำวัน</span></h2>
+                    <p class="text-slate-400 font-bold text-[10px] md:text-xs mt-2 uppercase tracking-widest">ส่วนที่ 1 : รายงานข้อมูลการผลิตและประสิทธิภาพ</p>
+                </div>
+                <div class="flex flex-row items-center gap-2">
+                    <div class="bg-slate-800 text-slate-100 px-3 py-1.5 rounded-full font-bold text-xs md:text-sm shadow-md flex items-center gap-2">
+                        <span class="opacity-70 text-[10px] md:text-xs uppercase tracking-wider">ข้อมูล ณ วันที่</span>
+                        <span id="current-date-display" class="editable-field">25 ม.ค. 2569</span>
+                    </div>
+                    <span id="crushing-days-badge" class="bg-amber-100 text-amber-700 px-3 py-1.5 rounded-full font-black text-xs md:text-sm border border-amber-200 shadow-sm editable-field">หีบมาแล้ว - วัน</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="glass-card featured-card featured-row-card p-5 border-t-4 border-emerald-600">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white shadow-lg"><i class="fa-solid fa-truck-ramp-box text-xs icon-animate-bounce"></i></div>
+                        <h3 class="card-label text-emerald-600 uppercase">อ้อยเข้าหีบ (ตัน)</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-0.5">
+                            <p class="text-[9px] text-slate-400 font-bold uppercase">วันนี้</p>
+                            <p class="card-value text-slate-800 editable-field">12,159.27</p>
+                        </div>
+                        <div class="space-y-0.5 border-l border-slate-100 pl-4">
+                            <p class="text-[9px] text-emerald-600 font-bold uppercase">สะสม</p>
+                            <p class="card-value text-emerald-600 editable-field">106,793.41</p>
+                        </div>
+                    </div>
+                    <div class="target-remaining mt-3 w-full text-center shadow-sm">เป้าหมายคงเหลือ: <span class="editable-field">643,206.38</span> ตัน</div>
+                </div>
+
+                <div class="glass-card featured-card featured-row-card p-5 border-t-4 border-amber-900">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-amber-900 flex items-center justify-center text-white shadow-lg"><i class="fa-solid fa-cubes-stacked text-xs icon-animate-pulse"></i></div>
+                        <h3 class="card-label text-amber-900 uppercase">Raw Sugar (ตัน)</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-0.5">
+                            <p class="text-[9px] text-slate-400 font-bold uppercase">วันนี้</p>
+                            <p class="card-value text-slate-800 editable-field">1,152.79</p>
+                        </div>
+                        <div class="space-y-0.5 border-l border-slate-100 pl-4">
+                            <p class="text-[9px] text-amber-900 font-bold uppercase">สะสม</p>
+                            <p class="card-value text-amber-900 editable-field">8,610.62</p>
+                        </div>
+                    </div>
+                    <div class="target-remaining mt-3 w-full text-center shadow-sm">เป้าหมายคงเหลือ: <span class="editable-field">66,979.38</span> ตัน</div>
+                </div>
+
+                <div class="glass-card featured-card featured-row-card p-5 border-t-4 border-orange-500">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center text-white shadow-lg"><i class="fa-solid fa-box text-xs icon-animate-bounce"></i></div>
+                        <h3 class="card-label text-orange-600 uppercase">บรรจุกระสอบ (ตัน)</h3>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="inner-stats-box px-3 py-1.5 shadow-sm border-orange-50">
+                            <div class="flex justify-between items-center"><span class="text-[10px] font-bold text-slate-500">Golden Sugar</span><span class="text-xs font-black text-orange-600 editable-field">0.00 / 0.00</span></div>
+                            <div class="target-remaining w-full text-center" style="font-size: 8px;">เป้าหมายคงเหลือ: <span class="editable-field">4,500.00</span> ตัน</div>
+                        </div>
+                        <div class="inner-stats-box px-3 py-1.5 shadow-sm border-orange-50">
+                            <div class="flex justify-between items-center"><span class="text-[10px] font-bold text-slate-500">VHP Sugar</span><span class="text-xs font-black text-orange-600 editable-field">12.00 / 12.00</span></div>
+                            <div class="target-remaining w-full text-center" style="font-size: 8px;">เป้าหมายคงเหลือ: <span class="editable-field">5,488.00</span> ตัน</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card featured-card featured-row-card p-5 border-t-4 border-stone-800">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-8 h-8 rounded-lg bg-stone-800 flex items-center justify-center text-white shadow-lg"><i class="fa-solid fa-droplet text-xs icon-animate-pulse"></i></div>
+                        <h3 class="card-label text-stone-800 uppercase">กากน้ำตาล / โมลาส (ตัน)</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-0.5">
+                            <p class="text-[9px] text-slate-400 font-bold uppercase">วันนี้</p>
+                            <p class="card-value text-slate-800 editable-field">254.83</p>
+                        </div>
+                        <div class="space-y-0.5 border-l border-slate-100 pl-4">
+                            <p class="text-[9px] text-stone-800 font-bold uppercase">สะสม</p>
+                            <p class="card-value text-stone-800 editable-field">3,316.32</p>
+                        </div>
+                    </div>
+                    <div class="target-remaining mt-3 w-full text-center shadow-sm editable-field">ข้อมูลบันทึกประจำวัน</div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass-card p-6 yield-bg-gradient text-white flex flex-col justify-center">
+                    <div class="flex items-center gap-3 mb-6 border-b border-white/20 pb-3">
+                        <i class="fa-solid fa-chart-line text-emerald-300 text-xl icon-animate-pulse"></i>
+                        <h3 class="text-sm font-black uppercase text-emerald-200 tracking-wider">Yield Performance</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-x-6 gap-y-8">
+                        <div class="space-y-1"><p class="text-[11px] font-bold text-white/70 uppercase">CCS</p><p class="text-2xl font-black editable-field">11.68</p><p class="text-xs text-emerald-300 font-bold">สะสม: <span class="editable-field">12.50</span></p></div>
+                        <div class="space-y-1"><p class="text-[11px] font-bold text-white/70 uppercase">Sugar % Cane</p><p class="text-2xl font-black editable-field">95.05</p><p class="text-xs text-emerald-300 font-bold">สะสม: <span class="editable-field">80.74</span></p></div>
+                        <div class="space-y-1"><p class="text-[11px] font-bold text-white/70 uppercase">Yield % CCS</p><p class="text-2xl font-black editable-field">86.18</p><p class="text-xs text-emerald-300 font-bold">สะสม: <span class="editable-field">74.64</span></p></div>
+                        <div class="space-y-1"><p class="text-[11px] font-bold text-white/70 uppercase">Mech. Eff.</p><p class="text-2xl font-black editable-field">99.98</p><p class="text-xs text-emerald-300 font-bold">สะสม: <span class="editable-field">99.00</span></p></div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 balance-bg-gradient text-emerald-950">
+                    <div class="flex items-center gap-3 mb-4 border-b border-emerald-900/10 pb-2">
+                        <i class="fa-solid fa-scale-balanced text-emerald-800 text-xl icon-animate-bounce"></i>
+                        <h3 class="text-sm font-black uppercase text-emerald-900 tracking-wider">BALANCE & RECOVERY</h3>
+                    </div>
+                    <div class="space-y-0.5">
+                        <div class="balance-item-grid text-[10px] font-black text-emerald-800/70 uppercase">
+                            <div>รายการ</div>
+                            <div class="text-center">TO DAY</div>
+                            <div class="text-center">TO DATE</div>
+                        </div>
+                        <div class="balance-item-grid">
+                            <div class="text-[10px] font-extrabold truncate uppercase">OVERALL RECOVERY</div>
+                            <div class="text-center text-xs font-black editable-field">81.943</div>
+                            <div class="text-center text-xs font-black editable-field">58.335</div>
+                        </div>
+                        <div class="balance-item-grid">
+                            <div class="text-[10px] font-extrabold truncate uppercase">BOILING HOUSE RECOVERY (BHR.)</div>
+                            <div class="text-center text-xs font-black editable-field">85.209</div>
+                            <div class="text-center text-xs font-black editable-field">60.649</div>
+                        </div>
+                        <div class="balance-item-grid">
+                            <div class="text-[10px] font-extrabold truncate uppercase">TOTAL LOSSES</div>
+                            <div class="text-center text-xs font-black text-red-700 editable-field">18.057</div>
+                            <div class="text-center text-xs font-black text-red-700 editable-field">41.665</div>
+                        </div>
+                        <div class="balance-item-grid">
+                            <div class="text-[10px] font-extrabold truncate uppercase">LOSS IN BAGASSE</div>
+                            <div class="text-center text-xs font-black editable-field">3.833</div>
+                            <div class="text-center text-xs font-black editable-field">3.816</div>
+                        </div>
+                        <div class="balance-item-grid">
+                            <div class="text-[10px] font-extrabold truncate uppercase">LOSS IN FILTER CAKE</div>
+                            <div class="text-center text-xs font-black editable-field">0.209</div>
+                            <div class="text-center text-xs font-black editable-field">0.234</div>
+                        </div>
+                        <div class="balance-item-grid">
+                            <div class="text-[10px] font-extrabold truncate uppercase">LOSS IN FINAL MOLASSES</div>
+                            <div class="text-center text-xs font-black editable-field">7.468</div>
+                            <div class="text-center text-xs font-black editable-field">2.437</div>
+                        </div>
+                        <div class="balance-item-grid">
+                            <div class="text-[10px] font-extrabold truncate uppercase">UNDETERMINED LOSSES</div>
+                            <div class="text-center text-xs font-black editable-field">6.546</div>
+                            <div class="text-center text-xs font-black editable-field">35.178</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6">
+                <div class="glass-card p-6 border-t-4 border-emerald-800">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-800 text-white flex items-center justify-center shadow-lg"><i class="fa-solid fa-leaf text-lg icon-animate-bounce"></i></div>
+                        <h3 class="text-base font-black text-slate-800 uppercase">Bagasse Balance (กากอ้อย)</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="inner-stats-box p-4">
+                            <p class="text-[10px] font-black text-emerald-700 uppercase mb-2">ผลิต (Production)</p>
+                            <div class="flex justify-between items-end">
+                                <div class="space-y-0.5"><p class="text-[9px] text-slate-400 font-bold uppercase">Today</p><p class="text-xl font-black text-slate-800 editable-field">3,230.77</p></div>
+                                <div class="space-y-0.5 text-right"><p class="text-[9px] text-emerald-600 font-bold uppercase">To Date</p><p class="text-xl font-black text-emerald-600 editable-field">28,481.52</p></div>
+                            </div>
+                        </div>
+                        <div class="inner-stats-box p-4">
+                            <p class="text-[10px] font-black text-orange-700 uppercase mb-2">ใช้ (Consumption)</p>
+                            <div class="flex justify-between items-end">
+                                <div class="space-y-0.5"><p class="text-[9px] text-slate-400 font-bold uppercase">Today</p><p class="text-xl font-black text-slate-800 editable-field">2,343.30</p></div>
+                                <div class="space-y-0.5 text-right"><p class="text-[9px] text-orange-600 font-bold uppercase">To Date</p><p class="text-xl font-black text-orange-600 editable-field">29,556.22</p></div>
+                            </div>
+                        </div>
+                        <div class="inner-stats-box p-4 border-2 border-emerald-100">
+                            <p class="text-[10px] font-black text-blue-700 uppercase mb-2">คงเหลือ (Stock)</p>
+                            <div class="flex justify-between items-end">
+                                <div class="space-y-0.5"><p class="text-[9px] text-slate-400 font-bold uppercase">Today</p><p class="text-xl font-black text-slate-800 editable-field">887.47</p></div>
+                                <div class="space-y-0.5 text-right"><p class="text-[9px] text-blue-600 font-bold uppercase">To Date</p><p class="text-xl font-black text-blue-600 editable-field">10,125.30</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 border-t-4 border-amber-500">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-lg"><i class="fa-solid fa-bolt text-lg icon-animate-pulse"></i></div>
+                    <h3 class="text-base font-black text-slate-800 uppercase">ข้อมูลพลังงานและการขายไฟ</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="inner-stats-box p-4">
+                        <p class="text-[10px] font-black text-blue-700 uppercase mb-2">อัตราการใช้ไฟฟ้า (kWh/ton)</p>
+                        <div class="flex justify-between items-end">
+                            <div class="space-y-0.5"><p class="text-[9px] text-slate-400 font-bold uppercase">Today</p><p class="text-xl font-black text-slate-800 editable-field">20.33</p></div>
+                            <div class="space-y-0.5 text-right"><p class="text-[9px] text-blue-600 font-bold uppercase">To Date</p><p class="text-xl font-black text-blue-600 editable-field">20.33</p></div>
+                        </div>
+                    </div>
+                    <div class="inner-stats-box p-4">
+                        <p class="text-[10px] font-black text-red-700 uppercase mb-2">อัตราการใช้ไอน้ำ (kg/ton)</p>
+                        <div class="flex justify-between items-end">
+                            <div class="space-y-0.5"><p class="text-[9px] text-slate-400 font-bold uppercase">Today</p><p class="text-xl font-black text-slate-800 editable-field">346.57</p></div>
+                            <div class="space-y-0.5 text-right"><p class="text-[9px] text-red-600 font-bold uppercase">To Date</p><p class="text-xl font-black text-red-600 editable-field">398.40</p></div>
+                        </div>
+                    </div>
+                    <div class="inner-stats-box p-4 border-2 border-amber-100">
+                        <p class="text-[10px] font-black text-amber-700 uppercase mb-2">ปริมาณการขายไฟฟ้า (kWh)</p>
+                        <div class="flex justify-between items-end">
+                            <div class="space-y-0.5"><p class="text-[9px] text-slate-400 font-bold uppercase">Today</p><p class="text-xl font-black text-slate-800 editable-field">192,624.00</p></div>
+                            <div class="space-y-0.5 text-right"><p class="text-[9px] text-amber-600 font-bold uppercase">To Date</p><p class="text-xl font-black text-amber-600 editable-field">1,597,700.00</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6">
+                <div class="glass-card p-6 border-l-4 border-l-red-500">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-red-500 text-white flex items-center justify-center shadow-lg"><i class="fa-solid fa-clock-rotate-left text-lg icon-animate-rotate"></i></div>
+                            <h3 class="text-base font-black text-slate-800 uppercase">หยุดหีบรวม (สะสม)</h3>
+                        </div>
+                        <div class="bg-slate-100 px-4 py-2 rounded-xl flex items-center gap-3">
+                            <span class="text-xs font-black uppercase text-slate-500">เวลารวมสะสม:</span>
+                            <span class="text-xl font-black text-red-600 editable-field">06:30 ชม.</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="inner-stats-box p-3 border-red-50 text-center">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">หยุดหีบเครื่องจักร</p>
+                            <p class="text-base font-black text-red-600 editable-field">05:45 ชม.</p>
+                        </div>
+                        <div class="inner-stats-box p-3 border-blue-50 text-center">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">หยุดหีบตามแผน</p>
+                            <p class="text-base font-black text-blue-600 editable-field">00:45 ชม.</p>
+                        </div>
+                        <div class="inner-stats-box p-3 border-amber-50 text-center">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">หยุดหีบรออ้อย</p>
+                            <p class="text-base font-black text-amber-600 editable-field">00:00 ชม.</p>
+                        </div>
+                        <div class="inner-stats-box p-3 border-stone-50 text-center">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">หยุดหีบอื่นๆ</p>
+                            <p class="text-base font-black text-stone-600 editable-field">00:00 ชม.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 border-l-4 border-l-emerald-500 shadow-inner bg-emerald-50/30">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-lg"><i class="fa-solid fa-user-shield text-lg icon-animate-bounce"></i></div>
+                        <h3 class="text-base font-black text-slate-800 uppercase">สถิติการเกิดอุบัติเหตุในงาน</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-6 mt-4">
+                        <div class="inner-stats-box p-3 text-center border-emerald-100 shadow-sm">
+                            <p class="text-[10px] font-black text-slate-500 uppercase mb-1">ประจำวัน</p>
+                            <p class="text-2xl font-black text-emerald-600"><span class="editable-field">0</span> <span class="text-xs text-slate-400 font-bold uppercase">ครั้ง</span></p>
+                        </div>
+                        <div class="inner-stats-box p-3 text-center border-emerald-100 shadow-sm">
+                            <p class="text-[10px] font-black text-slate-500 uppercase mb-1">สะสม</p>
+                            <p class="text-2xl font-black text-emerald-600"><span class="editable-field">0</span> <span class="text-xs text-slate-400 font-bold uppercase">ครั้ง</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ส่วนที่ 2 : ดัชนีตัวชี้วัด (KPI) -->
+        <div id="sec2" class="tab-content glass-card p-6">
+            <div class="flex items-center gap-4 mb-6 border-b pb-4">
+                <i class="fa-solid fa-chart-line text-3xl text-emerald-700 icon-animate-bounce"></i>
+                <h2 class="text-2xl md:text-3xl font-black text-emerald-900 uppercase tracking-tight">ตัวชี้วัดการดำเนินงานของน้ำตาลเมืองกาญจน์</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="custom-table text-center" id="kpi-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="text-center w-12 th-green-dark">ลำดับ</th>
+                            <th rowspan="2" class="text-left min-w-[200px] th-green-dark">รายการตัวชี้วัด</th>
+                            <th colspan="9" class="text-center th-green-dark">ผลงานในฤดูหีบ</th>
+                            <th colspan="3" class="text-center th-green-dark">ผลงานในฤดูหีบ 68/69</th>
+                        </tr>
+                        <tr>
+                            <th class="th-green-dark">59/60</th>
+                            <th class="th-green-dark">60/61</th>
+                            <th class="th-green-dark">61/62</th>
+                            <th class="th-green-dark">62/63</th>
+                            <th class="th-green-dark">63/64</th>
+                            <th class="th-green-dark">64/65</th>
+                            <th class="th-green-dark">65/66</th>
+                            <th class="th-green-dark">66/67</th>
+                            <th class="th-green-dark">67/68</th>
+                            <th class="th-orange">เป้าหมาย GOALS</th>
+                            <th class="th-yellow">ผลลัพธ์จริง</th>
+                            <th class="th-blue">ผลต่าง</th>
+                        </tr>
+                    </thead>
+                    <tbody id="kpi-tbody"></tbody>
+                </table>
+            </div>
+            
+            <div class="mt-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                <p class="text-[11px] md:text-xs font-bold text-slate-600 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-emerald-600"></i>
+                    <span class="editable-field">หมายเหตุ: ข้อมูลแสดงผลงานสะสม (To-Date) สัปดาห์ที่ 1 สิ้นสุด ณ วันที่ 11 ม.ค. 69 อ้างอิงจากรายงาน KPI ล่าสุด</span>
+                </p>
+            </div>
+
+            <div class="mt-12 space-y-12">
+                <div class="flex items-center gap-3 border-b-2 border-slate-100 pb-4">
+                    <i class="fa-solid fa-chart-bar text-2xl text-emerald-600 icon-animate-pulse"></i>
+                    <h3 class="text-xl font-black text-slate-800 uppercase">แนวโน้มตัวชี้วัดย้อนหลัง (KPI Trends - Bar Chart)</h3>
+                </div>
+                <div id="charts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+            </div>
+        </div>
+
+        <!-- ส่วนที่ 3 : ข้อมูลแผน/จริง (RSC) -->
+        <div id="sec3" class="tab-content glass-card p-6 space-y-8">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-calendar-check text-2xl text-indigo-700"></i>
+                <h2 class="text-2xl font-black text-indigo-900 uppercase tracking-tight">ตารางแสดงข้อมูลการเปรียบเทียบระหว่างแผนผลิตกับเกิดจริง (RSC2) ประจำปีการผลิต 2568/69</h2>
+            </div>
+            
+            <div class="scroll-container-3 max-h-[700px] overflow-y-auto shadow-2xl">
+                <table class="empty-grid-table" id="data-table-3">
+                    <thead class="sticky top-0 z-20" id="grid-header-3-parent">
+                    </thead>
+                    <tbody id="grid-body-3"></tbody>
+                    <tfoot id="grid-footer-3" class="sticky bottom-0 z-20">
+                    </tfoot>
+                </table>
+            </div>
+            
+            <div class="flex items-center gap-2 text-slate-400 text-[10px] font-bold italic border-b pb-4">
+                <i class="fa-solid fa-hand-pointer"></i> 
+                <span>เลื่อนแถบด้านล่างเพื่อดูข้อมูลเพิ่มเติมทางขวา</span>
+            </div>
+
+            <div class="space-y-6">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-chart-line text-2xl text-indigo-600"></i>
+                    <h3 class="text-xl font-black text-slate-800 uppercase">กราฟแสดงแนวโน้มแผนเทียบจริง (Trend Comparison)</h3>
+                </div>
+                
+                <div id="comparison-charts-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                </div>
+            </div>
+        </div>
+
+        <!-- ส่วนที่ 4 : ข้อมูลแผน/จริง (KBE) -->
+        <div id="sec4" class="tab-content glass-card p-6 space-y-8">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-bolt text-2xl text-amber-600"></i>
+                <h2 class="text-xl font-black text-amber-900 uppercase tracking-tight">ส่วนที่ 4 : ข้อมูลแผน/จริง (KBE) เป็นตารางแสดงข้อมูลการเปรียบเทียบระหว่างแผนผลิตกับเกิดจริง (KBE) ประจำปีการผลิต 2568/69</h2>
+            </div>
+            <div class="scroll-container-3 max-h-[600px] overflow-y-auto">
+                <table class="empty-grid-table" id="data-table-4" style="width: 100%;">
+                    <thead class="sticky top-0 z-20" id="grid-header-4-parent">
+                    </thead>
+                    <tbody id="grid-body-4"></tbody>
+                    <tfoot id="grid-footer-4" class="sticky bottom-0 z-20"></tfoot>
+                </table>
+            </div>
+
+            <div class="space-y-6">
+                <div class="flex items-center gap-3 border-b-2 border-amber-100 pb-4">
+                    <i class="fa-solid fa-chart-line text-2xl text-amber-600"></i>
+                    <h3 class="text-xl font-black text-slate-800 uppercase">กราฟแสดงแนวโน้มแผนเทียบจริง (Trend Comparison)</h3>
+                </div>
+                
+                <div id="kbe-charts-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                </div>
+            </div>
+        </div>
+
+        <!-- ส่วนที่ 5 : คลังสินค้าและการโหลดขนถ่าย -->
+        <div id="sec5" class="tab-content glass-card p-6 space-y-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3 mb-6 border-b pb-4">
+                <div class="flex items-center gap-4">
+                    <i class="fa-solid fa-warehouse text-3xl text-emerald-700 icon-animate-bounce"></i>
+                    <h2 class="text-2xl md:text-3xl font-black text-emerald-900 uppercase tracking-tight">คลังสินค้าและการโหลดขนถ่าย</h2>
+                </div>
+                <div class="flex flex-row items-center gap-2">
+                    <div class="bg-slate-800 text-slate-100 px-3 py-1.5 rounded-full font-bold text-xs md:text-sm shadow-md flex items-center gap-2">
+                        <span class="opacity-70 text-[10px] md:text-xs uppercase tracking-wider">ข้อมูล ณ วันที่</span>
+                        <span id="current-date-display-sec5" class="editable-field">25 ม.ค. 2569</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Raw Sugar -->
+                <div class="inner-stats-box p-6 flex flex-col items-center text-center">
+                    <h4 class="text-sm font-black text-slate-700 uppercase mb-4">Raw Sugar</h4>
+                    <div class="tank-container mb-4">
+                        <div class="tank-fill raw-fill" id="tank-raw-fill" style="height: 12.85%;"></div>
+                        <div class="tank-label editable-field" id="tank-raw-label">12.85%</div>
+                    </div>
+                    <p class="text-xs font-bold text-slate-500 mb-1">สะสม: <span class="text-slate-900 font-black"><span class="editable-field">8,610.82</span> Ton</span></p>
+                    <p class="text-[10px] font-bold text-emerald-600">เป้าหมาย: <span class="editable-field">66,979.38</span> Ton</p>
+                    
+                    <table class="loading-table table-raw-sugar">
+                        <thead>
+                            <tr>
+                                <th>ยอดผลิตสะสม<br>68/69 (ตัน)</th>
+                                <th>ยอดการขนย้าย<br>ประจำวัน (ตัน)</th>
+                                <th>ยอดการขนย้าย<br>รวมสะสม (ตัน)</th>
+                                <th>คงเหลือ<br>(ตัน)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Golden Granulated Sugar -->
+                <div class="inner-stats-box p-6 flex flex-col items-center text-center">
+                    <h4 class="text-sm font-black text-slate-700 uppercase mb-4">Golden Granulated Sugar</h4>
+                    <div class="tank-container mb-4">
+                        <div class="tank-fill sugar-fill" id="tank-golden-fill" style="height: 0%;"></div>
+                        <div class="tank-label editable-field" id="tank-golden-label" style="color:#64748b">0%</div>
+                    </div>
+                    <p class="text-xs font-bold text-slate-500 mb-1">สะสม: <span class="text-slate-900 font-black"><span class="editable-field">00.00</span> Ton</span></p>
+                    <p class="text-[10px] font-bold text-emerald-600">เป้าหมาย: <span class="editable-field">4,500</span> Ton</p>
+                    
+                    <table class="loading-table table-golden-sugar">
+                        <thead>
+                            <tr>
+                                <th>ยอดผลิตสะสม<br>68/69 (ตัน)</th>
+                                <th>ยอดการขนย้าย<br>ประจำวัน (ตัน)</th>
+                                <th>ยอดการขนย้าย<br>รวมสะสม (ตัน)</th>
+                                <th>คงเหลือ<br>(ตัน)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- VHP Sugar -->
+                <div class="inner-stats-box p-6 flex flex-col items-center text-center">
+                    <h4 class="text-sm font-black text-slate-700 uppercase mb-4">VHP Sugar</h4>
+                    <div class="tank-container mb-4">
+                        <div class="tank-fill vhp-fill" id="tank-vhp-fill" style="height: 0.21%;"></div>
+                        <div class="tank-label editable-field" id="tank-vhp-label" style="color:#64748b; top: 10%">0.21%</div>
+                    </div>
+                    <p class="text-xs font-bold text-slate-500 mb-1">สะสม: <span class="text-slate-900 font-black"><span class="editable-field">12.00</span> Ton</span></p>
+                    <p class="text-[10px] font-bold text-emerald-600">เป้าหมาย: <span class="editable-field">5,500</span> Ton</p>
+                    
+                    <table class="loading-table table-vhp-sugar">
+                        <thead>
+                            <tr>
+                                <th>ยอดผลิตสะสม<br>68/69 (ตัน)</th>
+                                <th>ยอดการขนย้าย<br>ประจำวัน (ตัน)</th>
+                                <th>ยอดการขนย้าย<br>รวมสะสม (ตัน)</th>
+                                <th>คงเหลือ<br>(ตัน)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Molasses Tanks Row -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Final Molasse No.1 -->
+                <div class="inner-stats-box p-6 border-l-4 border-slate-800">
+                    <div class="flex justify-between items-start mb-6">
+                        <h4 class="text-sm font-black text-slate-700 uppercase">Final Molasse Tank No.1</h4>
+                        <span class="bg-slate-800 text-white text-[10px] px-2 py-1 rounded font-bold editable-field">In Operation</span>
+                    </div>
+                    <div class="flex items-center gap-8 mb-4">
+                        <div class="tank-container" style="width: 100px; height: 140px;">
+                            <div class="tank-fill molasses-fill" id="tank-m1-fill" style="height: 5.00%;"></div>
+                            <div class="tank-label editable-field" id="tank-m1-label">5.00%</div>
+                        </div>
+                        <div class="flex-1 space-y-3">
+                            <div class="p-3 bg-white rounded-lg border border-slate-100 shadow-sm">
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">Current Stock</p>
+                                <p class="text-xl font-black text-slate-800"><span class="editable-field">469.46</span> <span class="text-xs uppercase">Ton</span></p>
+                            </div>
+                            <div class="p-3 bg-white rounded-lg border border-slate-100 shadow-sm">
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">Tank Capacity</p>
+                                <p class="text-sm font-black text-slate-600 editable-field">~ 9,300 Ton</p>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="loading-table table-molasses">
+                        <thead>
+                            <tr>
+                                <th>ยอดผลิตสะสม<br>68/69 (ตัน)</th>
+                                <th>ยอดการขนย้าย<br>ประจำวัน (ตัน)</th>
+                                <th>ยอดการขนย้าย<br>รวมสะสม (ตัน)</th>
+                                <th>คงเหลือ<br>(ตัน)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Final Molasse No.2 -->
+                <div class="inner-stats-box p-6 border-l-4 border-slate-300">
+                    <div class="flex justify-between items-start mb-6">
+                        <h4 class="text-sm font-black text-slate-700 uppercase">Final Molasse Tank No.2</h4>
+                        <span class="bg-slate-200 text-slate-500 text-[10px] px-2 py-1 rounded font-bold editable-field">Empty</span>
+                    </div>
+                    <div class="flex items-center gap-8 mb-4">
+                        <div class="tank-container" style="width: 100px; height: 140px;">
+                            <div class="tank-fill molasses-fill" id="tank-m2-fill" style="height: 0%;"></div>
+                            <div class="tank-label editable-field" id="tank-m2-label" style="color:#64748b">0.00%</div>
+                        </div>
+                        <div class="flex-1 space-y-3">
+                            <div class="p-3 bg-white rounded-lg border border-slate-100 shadow-sm opacity-50">
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">Current Stock</p>
+                                <p class="text-xl font-black text-slate-800"><span class="editable-field">00.00</span> <span class="text-xs uppercase">Ton</span></p>
+                            </div>
+                            <div class="p-3 bg-white rounded-lg border border-slate-100 shadow-sm opacity-50">
+                                <p class="text-[10px] font-bold text-slate-400 uppercase">Tank Capacity</p>
+                                <p class="text-sm font-black text-slate-600 editable-field">~ 9,300 Ton</p>
+                            </div>
+                        </div>
+                    </div>
+                    <table class="loading-table table-molasses">
+                        <thead>
+                            <tr>
+                                <th>ยอดผลิตสะสม<br>68/69 (ตัน)</th>
+                                <th>ยอดการขนย้าย<br>ประจำวัน (ตัน)</th>
+                                <th>ยอดการขนย้าย<br>รวมสะสม (ตัน)</th>
+                                <th>คงเหลือ<br>(ตัน)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                                <td class="editable-field">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const activeCharts = {};
+        const dayColors = { 0: '#ef4444', 1: '#f59e0b', 2: '#ec4899', 3: '#10b981', 4: '#f97316', 5: '#06b6d4', 6: '#8b5cf6' };
+        let isEditMode = false;
+
+        // ฟังก์ชันเปิด/ปิดโหมดแก้ไข (เวอร์ชันอัปเกรด)
+function toggleEditMode() {
+    if (!isEditMode) {
+        // กรณีจะ "เปิด" โหมดแก้ไข ให้แสดงหน้าต่างล็อกอินก่อน
+        document.getElementById('login-modal').classList.remove('hidden');
+    } else {
+        // กรณีจะ "ปิด" โหมดแก้ไข (คือการกดบันทึก)
+        isEditMode = false;
+        
+        // 1. ปรับสถานะปุ่มและฟิลด์ (UI)
+        applyEditModeUI();
+        
+        // 2. บันทึกข้อมูลลงเครื่อง (LocalStorage)
+        saveAllData(); 
+        
+        // 3. อัปเดตกราฟและ Visuals ตาม Logic เดิมที่คุณเขียนไว้
+        updateVisualsFromData();
+        
+        alert("บันทึกข้อมูลเรียบร้อยแล้ว");
+    }
+}
+
+// ฟังก์ชันเสริมสำหรับจัดการ UI (แยกออกมาเพื่อให้โค้ดสะอาดขึ้น)
+function applyEditModeUI() {
+    const btn = document.getElementById('edit-toggle-btn');
+    const icon = document.getElementById('edit-icon');
+    const text = document.getElementById('edit-text');
+    const fields = document.querySelectorAll('.editable-field');
+
+    if (isEditMode) {
+        btn.classList.add('editing');
+        icon.className = 'fa-solid fa-check-circle';
+        text.innerText = 'บันทึกและปิดโหมดแก้ไข';
+        fields.forEach(f => f.setAttribute('contenteditable', 'true'));
+    } else {
+        btn.classList.remove('editing');
+        icon.className = 'fa-solid fa-pen-to-square';
+        text.innerText = 'เปิดโหมดแก้ไขข้อมูล';
+        fields.forEach(f => f.setAttribute('contenteditable', 'false'));
+    }
+}
+function checkAuth() {
+    const passwordInput = document.getElementById('admin-pass');
+    // คุณสามารถเปลี่ยน "admin2026" เป็นรหัสที่ต้องการได้ตรงนี้
+    if (passwordInput.value === "admin2026") {
+        isEditMode = true;
+        document.getElementById('login-modal').classList.add('hidden'); // ปิด Modal
+        passwordInput.value = ""; // ล้างช่องรหัส
+        applyEditModeUI(); // เปลี่ยนสถานะหน้าจอเป็นโหมดแก้ไข
+    } else {
+        alert("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่");
+        passwordInput.value = "";
+    }
+}
+
+function closeLogin() {
+    document.getElementById('login-modal').classList.add('hidden');
+}
+function saveAllData() {
+    const dataToSave = {};
+    const fields = document.querySelectorAll('.editable-field');
+    
+    fields.forEach((field, index) => {
+        dataToSave[`val_${index}`] = field.innerText;
+    });
+    
+    localStorage.setItem('sugar_dashboard_storage', JSON.stringify(dataToSave));
+}
+
+function loadSavedData() {
+    const rawData = localStorage.getItem('sugar_dashboard_storage');
+    if (!rawData) return;
+    
+    const data = JSON.parse(rawData);
+    const fields = document.querySelectorAll('.editable-field');
+    
+    fields.forEach((field, index) => {
+        if (data[`val_${index}`] !== undefined) {
+            field.innerText = data[`val_${index}`];
+        }
+    });
+    
+    // หลังจากโหลดค่าตัวเลขเสร็จ ต้องสั่งให้กราฟวาดใหม่ตามค่าเหล่านั้น
+    if (typeof updateVisualsFromData === "function") {
+        updateVisualsFromData();
+    }
+}
+
+        // ฟังก์ชันอัปเดตกราฟและ Visuals หลังจากแก้ไขตัวเลข
+        function updateVisualsFromData() {
+            // อัปเดตกราฟในส่วนที่ 2 (KPI)
+            renderKPITable(); 
+            createTrendCharts();
+            // อัปเดตถังน้ำตาล (Section 5)
+            updateTanks();
+        }
+
+        function updateTanks() {
+            const rawPct = document.getElementById('tank-raw-label')?.innerText || "0%";
+            const goldenPct = document.getElementById('tank-golden-label')?.innerText || "0%";
+            const vhpPct = document.getElementById('tank-vhp-label')?.innerText || "0%";
+            const m1Pct = document.getElementById('tank-m1-label')?.innerText || "0%";
+            const m2Pct = document.getElementById('tank-m2-label')?.innerText || "0%";
+
+            if(document.getElementById('tank-raw-fill')) document.getElementById('tank-raw-fill').style.height = rawPct;
+            if(document.getElementById('tank-golden-fill')) document.getElementById('tank-golden-fill').style.height = goldenPct;
+            if(document.getElementById('tank-vhp-fill')) document.getElementById('tank-vhp-fill').style.height = vhpPct;
+            if(document.getElementById('tank-m1-fill')) document.getElementById('tank-m1-fill').style.height = m1Pct;
+            if(document.getElementById('tank-m2-fill')) document.getElementById('tank-m2-fill').style.height = m2Pct;
+        }
+        
+        function getReportingDate() { 
+            return new Date(2026, 0, 25); 
+        }
+
+        function calculateCrushingDays() { 
+            const startDate = new Date(2026, 0, 5);
+            const reportDate = getReportingDate();
+            const diffTime = Math.abs(reportDate - startDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; 
+            
+            const badge = document.getElementById('crushing-days-badge'); 
+            if (badge) {
+                if (reportDate < startDate) {
+                    badge.innerText = "เตรียมเริ่มฤดูการผลิต";
+                } else {
+                    badge.innerText = `หีบมาแล้ว ${diffDays} วัน`; 
+                }
+            }
+        }
+
+        function updateDateDisplay() { 
+            calculateCrushingDays();
+        }
+
+        function applyDayColors() { 
+            const color = dayColors[new Date().getDay()]; 
+            document.querySelectorAll('.day-color-text').forEach(el => el.style.color = color); 
+            const activeNav = document.querySelector('.nav-item.nav-active'); 
+            if (activeNav) { 
+                activeNav.style.backgroundColor = color; 
+                activeNav.style.color = '#ffffff'; 
+            } 
+        }
+
+        function showTab(tabId) { 
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active')); 
+            document.querySelectorAll('.nav-item').forEach(btn => { 
+                btn.classList.remove('nav-active'); 
+                btn.style.backgroundColor = ''; 
+                btn.style.color = ''; 
+            }); 
+            const target = document.getElementById(tabId); 
+            if(target) target.classList.add('active'); 
+            const btn = document.getElementById('btn-' + tabId); 
+            if(btn) btn.classList.add('nav-active'); 
+            applyDayColors(); 
+            window.scrollTo({ top: 0, behavior: 'smooth' }); 
+        }
+
+        const kpiData = [
+            { id: 1, name: "ปริมาณอ้อยเข้าหีบ (ตัน)", history: ["523,647.05", "994,285.80", "1,017,855.05", "736,740.43", "609,632.00", "898,954.01", "768,649.37", "534,512.05", "680,372.53"], goal: 750000, actual: 70924 },
+            { id: 2, name: "CCS", history: ["10.99", "11.30", "11.72", "11.69", "11.85", "10.98", "12.57", "9.88", "11.32"], goal: 12.50, actual: 10.69 },
+            { id: 3, name: "Sugar% Cane Yield", history: ["98.13", "104.97", "109.31", "106.86", "107.59", "92.55", "112.48", "82.82", "99.62"], goal: 114.12, actual: 71.95 },
+            { id: 4, name: "Yield % CCS (หักTrash ให้เหลือ5%)", history: ["89.29", "92.89", "93.28", "84.30", "89.47", "80.18", "78.56", "83.82", "88.03"], goal: 91.33, actual: 67.31 },
+            { id: 5, name: "YIELD 94 NT%CANE (10CCS) \"COW\"", history: ["92.94", "96.76", "97.05", "95.58", "94.87", "88.45", "93.64", "87.84", "92.15"], goal: 95.58, actual: 70.24 },
+            { id: 6, name: "ปริมาณน้ำตาลบรรจุกระสอบ", history: ["0", "0", "332.50", "957.00", "2,059.50", "2,268.00", "5,295.50", "8,590.50", "10,363.00"], goal: 10000, actual: 3.00 },
+            { id: 7, name: "Overall Recovery", history: ["78.36", "81.74", "81.91", "80.39", "80.65", "73.59", "79.92", "70.58", "76.99"], goal: 78.75, actual: 58.33 },
+            { id: 8, name: "BOILING HOUSE RECOVERY", history: ["82.55", "84.72", "85.32", "83.84", "84.44", "76.10", "82.65", "73.96", "79.85"], goal: 80.00, actual: 60.65 },
+            { id: 9, name: "Pol Extraction", history: ["95.70", "95.99", "95.92", "95.88", "95.51", "96.70", "96.69", "95.44", "96.45"], goal: 96.00, actual: 96.18 },
+            { id: 10, name: "Loss in bagasse", history: ["4.33", "4.00", "4.07", "4.12", "4.49", "3.30", "3.30", "4.56", "3.55"], goal: 3.50, actual: 3.82 },
+            { id: 11, name: "Loss in filter cake", history: ["0.32", "0.36", "0.26", "0.19", "0.27", "0.73", "0.34", "0.43", "0.22"], goal: 0.20, actual: 0.23 },
+            { id: 12, name: "Loss in Final Molasses", history: ["10.00", "8.63", "8.22", "9.01", "8.46", "9.05", "7.52", "10.66", "9.38"], goal: 8.55, actual: 2.44 },
+            { id: 13, name: "Undetermined Loss", history: ["5.79", "5.28", "5.59", "6.30", "6.13", "6.80", "8.96", "13.77", "9.86"], goal: 9.00, actual: 35.18 },
+            { id: 14, name: "Total Loss", history: ["21.64", "18.77", "18.09", "19.61", "19.35", "23.90", "20.09", "29.42", "23.01"], goal: 21.25, actual: 41.67 },
+            { id: 15, name: "ปริมาณไอน้ำ/ตันอ้อยที่ใช้", history: ["481.97", "385.29", "358.82", "430.73", "498.62", "403.20", "354.85", "430.63", "428.47"], goal: 380, actual: 365.38 },
+            { id: 16, name: "ชม. Breakdown", history: ["87.08", "173.31", "20.39", "71.10", "35.06", "161.50", "14.40", "30.30", "23.15"], goal: 10.00, actual: 1.38 },
+            { id: 17, name: "MECHANICAL EFFICIENCY", history: ["96.71", "94.28", "99.26", "96.74", "98.06", "93.86", "99.32", "98.36", "98.83"], goal: 99.00, actual: 99.98 },
+            { id: 18, name: "ปริมาณการขายไฟฟ้า PEA (ล้านหน่วย)", history: ["4.94", "49.19", "56.48", "41.62", "47.38", "0", "16.19", "26.17", "17.15"], goal: 78.72, actual: 1.02 }
+        ];
+
+        function renderKPITable() {
+            const tbody = document.getElementById('kpi-tbody');
+            let html = '';
+            kpiData.forEach(row => {
+                let diff = "";
+                let diffClass = "";
+                if (row.goal !== null && row.actual !== null) {
+                    const diffValue = (row.actual - row.goal);
+                    const formattedDiff = parseFloat(diffValue.toFixed(2));
+                    if (row.id <= 9 || row.id >= 17 || row.id === 18) { diffClass = (formattedDiff < 0) ? "diff-red" : "diff-blue"; } 
+                    else if (row.id >= 10 && row.id <= 16) { diffClass = (formattedDiff > 0) ? "diff-red" : "diff-blue"; }
+                    diff = formattedDiff.toLocaleString(undefined, { minimumFractionDigits: 2 });
+                }
+                const historyDisplay = row.history.map(h => `<td class="td-green-light editable-field">${h}</td>`).join('');
+                html += `<tr>
+                    <td class="td-green-light font-bold">${row.id}</td>
+                    <td class="td-green-light text-left font-bold uppercase" style="font-size: 10px;">${row.name}</td>
+                    ${historyDisplay}
+                    <td class="td-orange-light font-bold editable-field">${row.goal !== null ? row.goal.toLocaleString() : ""}</td>
+                    <td class="td-yellow-light font-bold text-amber-900 editable-field">${row.actual !== null ? row.actual.toLocaleString() : ""}</td>
+                    <td class="td-blue-light ${diffClass}">${diff}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function createTrendCharts() {
+            const container = document.getElementById('charts-grid');
+            container.innerHTML = '';
+            const labels = ["59/60", "60/61", "61/62", "62/63", "63/64", "64/65", "65/66", "66/67", "67/68", "GOALS", "ACTUAL"];
+            kpiData.forEach(kpi => {
+                const chartId = `chart-kpi-${kpi.id}`;
+                if (activeCharts[chartId]) activeCharts[chartId].destroy();
+
+                const historyValues = kpi.history.map(v => parseFloat(v.replace(/,/g, '')) || 0);
+                const dataPoints = [...historyValues, kpi.goal, kpi.actual];
+                const barColors = ['#059669', '#059669', '#059669', '#059669', '#059669', '#059669', '#059669', '#059669', '#059669', '#f97316', '#eab308'];
+                
+                const card = document.createElement('div');
+                card.className = 'glass-card p-4 hover:shadow-xl border-t-4 border-emerald-600';
+                card.innerHTML = `<div class="mb-3 overflow-hidden"><span class="text-[9px] font-black text-emerald-600 uppercase">KPI #${kpi.id}</span><h4 class="text-[11px] font-bold text-slate-700 truncate">${kpi.name}</h4></div><div class="chart-container"><canvas id="${chartId}"></canvas></div>`;
+                container.appendChild(card);
+                
+                const ctx = document.getElementById(chartId).getContext('2d');
+                activeCharts[chartId] = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels, datasets: [{ data: dataPoints, backgroundColor: barColors, borderRadius: 4 }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 8 } } }, y: { ticks: { font: { size: 8 } } } } }
+                });
+            });
+        }
+
+        function generateSection3Grid() {
+            const headerParent = document.getElementById('grid-header-3-parent');
+            const body = document.getElementById('grid-body-3');
+            const footer = document.getElementById('grid-footer-3');
+            
+            headerParent.innerHTML = `
+                <tr class="shadow-md">
+                    <th rowspan="4" class="bg-slate-900 text-white border-r-2 border-slate-700 min-w-[60px] sticky left-0 z-30">DAY No.</th>
+                    <th rowspan="4" class="bg-slate-900 text-white border-r-2 border-slate-700 min-w-[100px] sticky left-[60px] z-30">DATE</th>
+                    <th colspan="12" class="bg-indigo-600 text-white border-b-2 border-indigo-400">คุณภาพอ้อยเข้าหีบ</th>
+                    <th colspan="12" class="bg-emerald-600 text-white border-b-2 border-emerald-400">ด้านประสิทธิภาพ YIELD</th>
+                    <th colspan="18" class="bg-amber-600 text-white border-b-2 border-amber-400">ผลิตภัณฑ์น้ำตาล Sugar (Ton)</th>
+                    <th colspan="6" class="bg-stone-700 text-white border-b-2 border-stone-500">By Product</th>
+                    <th colspan="60" class="bg-cyan-700 text-white border-b-2 border-cyan-400">Chemicals used in production</th>
+                </tr>
+                <tr>
+                    <th colspan="6" class="bg-indigo-500 text-white border-b border-indigo-300 border-r">CANE</th>
+                    <th colspan="6" class="bg-indigo-500 text-white border-b border-indigo-300 border-r">CCS</th>
+                    <th colspan="6" class="bg-emerald-500 text-white border-b border-emerald-300 border-r">SUGAR % CANE</th>
+                    <th colspan="6" class="bg-emerald-500 text-white border-b border-emerald-300 border-r">YIELD % C.C.S.</th>
+                    <th colspan="6" class="bg-amber-500 text-white border-b border-amber-300 border-r">Raw Sugar</th>
+                    <th colspan="6" class="bg-amber-500 text-white border-b border-amber-300 border-r">Sugar in Sacks</th>
+                    <th colspan="6" class="bg-amber-500 text-white border-b border-amber-300 border-r">Total Sugar</th>
+                    <th colspan="6" class="bg-stone-600 text-white border-b border-stone-400">Final Molasses</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">Quaternary Ammonium</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">Carbamate</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">LIME STONE</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">FLOCCULANT (RVF)</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">FLOCCULANT (BVP)</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">ANTISCALANT</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">SEED FOR SUGAR</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">NaOH 50% Solution</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">ANTIFOMING</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">Enzyme</th>
+                </tr>
+                <tr>
+                    ${Array(18).fill('<th colspan="3" class="bg-slate-100 text-slate-800 border-r text-[9px]">To Day</th><th colspan="3" class="bg-slate-200 text-slate-800 border-r text-[9px]">To Date</th>').join('')}
+                </tr>
+                <tr>
+                    ${Array(36).fill('<th class="bg-slate-300 text-slate-700 text-[8px]">PLAN</th><th class="bg-slate-300 text-slate-700 text-[8px]">ACTUAL</th><th class="bg-slate-300 text-slate-700 border-r text-[8px]">DIFF</th>').join('')}
+                </tr>
+            `;
+            
+            let startDate = new Date(2026, 0, 5); 
+            let bodyHtml = '';
+            for(let i=1; i<=78; i++) {
+                let currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + (i - 1));
+                let day = String(currentDate.getDate()).padStart(2, '0');
+                let month = String(currentDate.getMonth() + 1).padStart(2, '0');
+                let year = currentDate.getFullYear() + 543;
+                let dateStr = `${day}/${month}/${year}`;
+                let rowBg = i % 2 === 0 ? 'bg-slate-50' : 'bg-white';
+                
+                let cellsHtml = '';
+                if (i === 1) {
+                    for(let c=0; c < 108; c++) {
+                        let val = "0.00";
+                        if (c === 0) val = "4,500";
+                        if (c === 3) val = "4,500";
+                        if (c === 6) val = "10.85";
+                        if (c === 9) val = "10.85";
+                        cellsHtml += `<td class="border-r border-slate-100 editable-field">${val}</td>`;
+                    }
+                } else {
+                    for(let c=0; c < 108; c++) {
+                        cellsHtml += `<td class="border-r border-slate-100 editable-field">0.00</td>`;
+                    }
+                }
+
+                bodyHtml += `<tr class="${rowBg} hover:bg-yellow-50 transition-colors">
+                    <td class="font-bold border-r-2 border-slate-200 sticky left-0 z-10 ${rowBg}"> ${i} </td>
+                    <td class="font-bold border-r-2 border-slate-200 sticky left-[60px] z-10 ${rowBg}">${dateStr}</td>
+                    ${cellsHtml}
+                </tr>`;
+            }
+            body.innerHTML = bodyHtml;
+            footer.innerHTML = `
+                <tr class="summary-row">
+                    <td colspan="2" class="bg-slate-900 !text-white !font-black uppercase sticky left-0 z-30">Target</td>
+                    ${Array(108).fill('<td class="editable-field">0.00</td>').join('')}
+                </tr>
+            `;
+        }
+
+        function generateSection4Grid() {
+            const headerParent = document.getElementById('grid-header-4-parent');
+            const body = document.getElementById('grid-body-4');
+            const footer = document.getElementById('grid-footer-4');
+            
+            const columns = [
+                "อัตราการใช้ไฟฟ้า (กิโลวัตต์-ชม./ตันอ้อย)",
+                "อัตราการใช้ไอน้ำ (กิโลกรัมไอน้ำ/ตันอ้อย)",
+                "ปริมาณการขายไฟฟ้า (กิโลวัตต์-ชม./วัน)",
+                "ปริมาณกากอ้อยที่ผลิตได้",
+                "ปริมาณกากอ้อยที่ใช้ไป",
+                "ปริมาณกากอ้อยคงเหลือ"
+            ];
+
+            let headerHtml = `
+                <tr>
+                    <th rowspan="3" class="bg-slate-900 text-white min-w-[80px]">DAY No.</th>
+                    <th rowspan="3" class="bg-slate-900 text-white min-w-[120px]">DATE</th>
+                    ${columns.map(col => `<th colspan="6" class="bg-amber-600 text-white border-l border-amber-500">${col}</th>`).join('')}
+                </tr>
+                <tr>
+                    ${columns.map(() => `
+                        <th colspan="3" class="bg-amber-500 text-white border-l border-amber-400">To Day</th>
+                        <th colspan="3" class="bg-amber-700 text-white border-l border-amber-600">To Date</th>
+                    `).join('')}
+                </tr>
+                <tr>
+                    ${columns.map(() => `
+                        <th class="bg-slate-200 text-slate-700 text-[8px]">PLAN</th>
+                        <th class="bg-slate-200 text-slate-700 text-[8px]">ACTUAL</th>
+                        <th class="bg-slate-200 text-slate-700 text-[8px] border-r border-slate-300">DIFF</th>
+                        <th class="bg-slate-300 text-slate-700 text-[8px]">PLAN</th>
+                        <th class="bg-slate-300 text-slate-700 text-[8px]">ACTUAL</th>
+                        <th class="bg-slate-300 text-slate-700 text-[8px] border-r border-slate-400">DIFF</th>
+                    `).join('')}
+                </tr>
+            `;
+            headerParent.innerHTML = headerHtml;
+
+            let startDate = new Date(2026, 0, 5);
+            let bodyHtml = '';
+            for(let i=1; i<=78; i++) {
+                let currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + (i-1));
+                let day = String(currentDate.getDate()).padStart(2, '0');
+                let month = String(currentDate.getMonth() + 1).padStart(2, '0');
+                let year = currentDate.getFullYear() + 543;
+                let dateStr = `${day}/${month}/${year}`;
+                let rowBg = i % 2 === 0 ? 'bg-slate-50' : 'bg-white';
+                
+                let cellsHtml = '';
+                for(let c=0; c < 36; c++) {
+                    cellsHtml += `<td class="border-r border-slate-100 editable-field">0.00</td>`;
+                }
+
+                bodyHtml += `<tr class="${rowBg} hover:bg-amber-50 transition-colors">
+                    <td class="font-bold border-r border-slate-200">${i}</td>
+                    <td class="font-bold border-r border-slate-200">${dateStr}</td>
+                    ${cellsHtml}
+                </tr>`;
+            }
+            body.innerHTML = bodyHtml;
+            
+            footer.innerHTML = `<tr class="summary-row">
+                <td colspan="2" class="bg-slate-900 !text-white !font-black uppercase">Target</td>
+                ${Array(36).fill('<td class="editable-field">0.00</td>').join('')}
+            </tr>`;
+        }
+
+        function getTableData(tableId, columnStartIndex) {
+            const rows = document.querySelectorAll(`#${tableId} tr`);
+            const data = { plan: [], actual: [], diff: [] };
+            for (let i = 0; i < Math.min(rows.length, 15); i++) {
+                const cells = rows[i].querySelectorAll('td');
+                if (cells.length > columnStartIndex + 4) {
+                    data.plan.push(parseFloat(cells[columnStartIndex + 2].innerText.replace(/,/g, '')) || 0);
+                    data.actual.push(parseFloat(cells[columnStartIndex + 3].innerText.replace(/,/g, '')) || 0);
+                    data.diff.push(parseFloat(cells[columnStartIndex + 4].innerText.replace(/,/g, '')) || 0);
+                }
+            }
+            return data;
+        }
+
+        function createComparisonCharts() {
+            const container = document.getElementById('comparison-charts-grid');
+            container.innerHTML = ''; 
+            
+            const categories = [
+                { title: "CANE", id: "cane", baseIdx: 0 },
+                { title: "CCS", id: "ccs", baseIdx: 6 },
+                { title: "SUGAR % CANE", id: "sugar_cane", baseIdx: 12 },
+                { title: "YIELD % C.C.S.", id: "yield_ccs", baseIdx: 18 },
+                { title: "Raw Sugar", id: "raw_sugar", baseIdx: 24 },
+                { title: "Sugar in Sacks", id: "sugar_sacks", baseIdx: 30 },
+                { title: "Total Sugar", id: "total_sugar", baseIdx: 36 },
+                { title: "Final Molasses", id: "final_molasses", baseIdx: 42 }
+            ];
+
+            const rows = document.querySelectorAll('#grid-body-3 tr');
+            const labels = [];
+            for (let i = 0; i < Math.min(rows.length, 15); i++) {
+                labels.push(rows[i].querySelectorAll('td')[1].innerText); 
+            }
+
+            categories.forEach(cat => {
+                const subCats = [
+                    { suffix: "today", label: "To Day", offset: 0 },
+                    { suffix: "todate", label: "To Date", offset: 3 }
+                ];
+
+                subCats.forEach(sub => {
+                    const canvasId = `chart-comp-${cat.id}-${sub.suffix}`;
+                    const card = document.createElement('div');
+                    card.className = 'glass-card p-6 border-t-4 border-indigo-600 shadow-lg';
+                    card.innerHTML = `<div class="mb-4"><h4 class="text-sm font-black text-slate-800 uppercase tracking-wide">${cat.title} (${sub.label})</h4></div><div class="chart-container" style="height: 300px;"><canvas id="${canvasId}"></canvas></div>`;
+                    container.appendChild(card);
+                    
+                    const tableData = getTableData('grid-body-3', cat.baseIdx + sub.offset);
+                    renderComparisonChart(canvasId, labels, tableData, "#4f46e5", "#10b981", "#f43f5e");
+                });
+            });
+        }
+
+        function createKBECharts() {
+            const container = document.getElementById('kbe-charts-grid');
+            container.innerHTML = '';
+
+            const columns = [
+                { title: "อัตราการใช้ไฟฟ้า", id: "elec", baseIdx: 0 },
+                { title: "อัตราการใช้ไอน้ำ", id: "steam", baseIdx: 6 },
+                { title: "ปริมาณการขายไฟฟ้า", id: "sale", baseIdx: 12 },
+                { title: "ปริมาณกากอ้อยที่ผลิตได้", id: "bag_prod", baseIdx: 18 },
+                { title: "ปริมาณกากอ้อยที่ใช้ไป", id: "bag_use", baseIdx: 24 },
+                { title: "ปริมาณกากอ้อยคงเหลือ", id: "bag_stock", baseIdx: 30 }
+            ];
+
+            const rows = document.querySelectorAll('#grid-body-4 tr');
+            const labels = [];
+            for (let i = 0; i < Math.min(rows.length, 15); i++) {
+                labels.push(rows[i].querySelectorAll('td')[1].innerText); 
+            }
+
+            columns.forEach(col => {
+                const subCats = [
+                    { suffix: "today", label: "To Day", offset: 0 },
+                    { suffix: "todate", label: "To Date", offset: 3 }
+                ];
+
+                subCats.forEach(sub => {
+                    const canvasId = `chart-kbe-${col.id}-${sub.suffix}`;
+                    const card = document.createElement('div');
+                    card.className = 'glass-card p-6 border-t-4 border-amber-600 shadow-lg';
+                    card.innerHTML = `<div class="mb-4"><h4 class="text-sm font-black text-slate-800 uppercase tracking-wide">${col.title} (${sub.label})</h4></div><div class="chart-container" style="height: 300px;"><canvas id="${canvasId}"></canvas></div>`;
+                    container.appendChild(card);
+                    
+                    const tableData = getTableData('grid-body-4', col.baseIdx + sub.offset);
+                    renderComparisonChart(canvasId, labels, tableData, "#d97706", "#059669", "#dc2626");
+                });
+            });
+        }
+
+        function renderComparisonChart(canvasId, labels, tableData, planColor, actualColor, diffColor) {
+            if (activeCharts[canvasId]) activeCharts[canvasId].destroy();
+            const ctx = document.getElementById(canvasId).getContext('2d');
+            activeCharts[canvasId] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'PLAN', data: tableData.plan, borderColor: planColor, backgroundColor: planColor + '22', borderWidth: 3, pointRadius: 4, tension: 0.3, fill: true },
+                        { label: 'ACTUAL', data: tableData.actual, borderColor: actualColor, backgroundColor: actualColor + '22', borderWidth: 3, pointRadius: 4, tension: 0.3, fill: true },
+                        { label: 'DIFF', data: tableData.diff, borderColor: diffColor, borderDash: [5, 5], borderWidth: 2, pointRadius: 0, tension: 0, fill: false, yAxisID: 'y1' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { 
+                        legend: { position: 'top', labels: { font: { family: 'Prompt', size: 10, weight: 'bold' } } },
+                        tooltip: { titleFont: { family: 'Prompt' }, bodyFont: { family: 'Prompt' } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+                        y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { font: { size: 10 } } },
+                        x: { ticks: { font: { size: 9 }, maxRotation: 45, minRotation: 45 } }
+                    }
+                }
+            });
+        }
+        // ฟังก์ชันสำหรับบันทึกข้อมูลทั้งหมดใน editable-field ลง LocalStorage
+function saveAllData() {
+    const allFields = document.querySelectorAll('.editable-field');
+    const dataToSave = {};
+    
+    allFields.forEach((field, index) => {
+        // ใช้ index เป็น key หรือคุณจะตั้ง ID ให้แต่ละ field ก็ได้
+        dataToSave[`field_${index}`] = field.innerText;
+    });
+    
+    localStorage.setItem('sugar_factory_data', JSON.stringify(dataToSave));
+    console.log("Data Saved!");
+}
+
+// ฟังก์ชันสำหรับโหลดข้อมูลที่บันทึกไว้กลับมาแสดงผล
+function loadSavedData() {
+    const savedData = localStorage.getItem('sugar_factory_data');
+    if (savedData) {
+        const data = JSON.parse(savedData);
+        const allFields = document.querySelectorAll('.editable-field');
+        
+        allFields.forEach((field, index) => {
+            if (data[`field_${index}`] !== undefined) {
+                field.innerText = data[`field_${index}`];
+            }
+        });
+        // หลังจากโหลดข้อมูลเสร็จ ให้อัปเดตกราฟด้วย
+        updateVisualsFromData();
+    }
+}
+        window.onload = function() { 
+    updateDateDisplay(); 
+    applyDayColors(); 
+    renderKPITable();
+    generateSection3Grid(); 
+    generateSection4Grid(); 
+    createTrendCharts();
+    } // <--- นี่คือปีกกาปิดของฟังก์ชัน createTrendCharts
+
+        // --- ส่วนที่ 1: ฟังก์ชันสร้างตาราง RSC และ KBE (ที่คุณส่งมาล่าสุด) ---
+
+        function generateSection3Grid() {
+            const headerParent = document.getElementById('grid-header-3-parent');
+            const body = document.getElementById('grid-body-3');
+            const footer = document.getElementById('grid-footer-3');
+            if(!headerParent || !body) return;
+
+            headerParent.innerHTML = `
+                <tr class="shadow-md">
+                    <th rowspan="4" class="bg-slate-900 text-white border-r-2 border-slate-700 min-w-[60px] sticky left-0 z-30">DAY No.</th>
+                    <th rowspan="4" class="bg-slate-900 text-white border-r-2 border-slate-700 min-w-[100px] sticky left-[60px] z-30">DATE</th>
+                    <th colspan="12" class="bg-indigo-600 text-white border-b-2 border-indigo-400">คุณภาพอ้อยเข้าหีบ</th>
+                    <th colspan="12" class="bg-emerald-600 text-white border-b-2 border-emerald-400">ด้านประสิทธิภาพ YIELD</th>
+                    <th colspan="18" class="bg-amber-600 text-white border-b-2 border-amber-400">ผลิตภัณฑ์น้ำตาล Sugar (Ton)</th>
+                    <th colspan="6" class="bg-stone-700 text-white border-b-2 border-stone-500">By Product</th>
+                    <th colspan="60" class="bg-cyan-700 text-white border-b-2 border-cyan-400">Chemicals used in production</th>
+                </tr>
+                <tr>
+                    <th colspan="6" class="bg-indigo-500 text-white border-b border-indigo-300 border-r">CANE</th>
+                    <th colspan="6" class="bg-indigo-500 text-white border-b border-indigo-300 border-r">CCS</th>
+                    <th colspan="6" class="bg-emerald-500 text-white border-b border-emerald-300 border-r">SUGAR % CANE</th>
+                    <th colspan="6" class="bg-emerald-500 text-white border-b border-emerald-300 border-r">YIELD % C.C.S.</th>
+                    <th colspan="6" class="bg-amber-500 text-white border-b border-amber-300 border-r">Raw Sugar</th>
+                    <th colspan="6" class="bg-amber-500 text-white border-b border-amber-300 border-r">Sugar in Sacks</th>
+                    <th colspan="6" class="bg-amber-500 text-white border-b border-amber-300 border-r">Total Sugar</th>
+                    <th colspan="6" class="bg-stone-600 text-white border-b border-stone-400">Final Molasses</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">Quaternary Ammonium</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">Carbamate</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">LIME STONE</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">FLOCCULANT (RVF)</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">FLOCCULANT (BVP)</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">ANTISCALANT</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">SEED FOR SUGAR</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">NaOH 50% Solution</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">ANTIFOMING</th>
+                    <th colspan="6" class="bg-cyan-600 text-white border-b border-cyan-400">Enzyme</th>
+                </tr>
+                <tr>
+                    ${Array(18).fill('<th colspan="3" class="bg-slate-100 text-slate-800 border-r text-[9px]">To Day</th><th colspan="3" class="bg-slate-200 text-slate-800 border-r text-[9px]">To Date</th>').join('')}
+                </tr>
+                <tr>
+                    ${Array(36).fill('<th class="bg-slate-300 text-slate-700 text-[8px]">PLAN</th><th class="bg-slate-300 text-slate-700 text-[8px]">ACTUAL</th><th class="bg-slate-300 text-slate-700 border-r text-[8px]">DIFF</th>').join('')}
+                </tr>
+            `;
+            
+            let startDate = new Date(2026, 0, 5); 
+            let bodyHtml = '';
+            for(let i=1; i<=78; i++) {
+                let currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + (i - 1));
+                let dateStr = `${String(currentDate.getDate()).padStart(2, '0')}/${String(currentDate.getMonth() + 1).padStart(2, '0')}/${currentDate.getFullYear() + 543}`;
+                let rowBg = i % 2 === 0 ? 'bg-slate-50' : 'bg-white';
+                let cellsHtml = '';
+                for(let c=0; c < 108; c++) {
+                    cellsHtml += `<td class="border-r border-slate-100 editable-field">0.00</td>`;
+                }
+                bodyHtml += `<tr class="${rowBg} hover:bg-yellow-50">
+                    <td class="font-bold border-r-2 border-slate-200 sticky left-0 z-10 ${rowBg}">${i}</td>
+                    <td class="font-bold border-r-2 border-slate-200 sticky left-[60px] z-10 ${rowBg}">${dateStr}</td>
+                    ${cellsHtml}
+                </tr>`;
+            }
+            body.innerHTML = bodyHtml;
+            footer.innerHTML = `<tr class="summary-row"><td colspan="2" class="bg-slate-900 text-white sticky left-0">Target</td>${Array(108).fill('<td class="editable-field">0.00</td>').join('')}</tr>`;
+        }
+
+        function generateSection4Grid() {
+            const headerParent = document.getElementById('grid-header-4-parent');
+            const body = document.getElementById('grid-body-4');
+            const footer = document.getElementById('grid-footer-4');
+            const columns = ["อัตราการใช้ไฟฟ้า (กิโลวัตต์-ชม./ตันอ้อย)", "อัตราการใช้ไอน้ำ (กิโลกรัมไอน้ำ/ตันอ้อย)", "ปริมาณการขายไฟฟ้า (กิโลวัตต์-ชม./วัน)", "ปริมาณกากอ้อยที่ผลิตได้", "ปริมาณกากอ้อยที่ใช้ไป", "ปริมาณกากอ้อยคงเหลือ"];
+
+            headerParent.innerHTML = `<tr><th rowspan="3" class="bg-slate-900 text-white min-w-[80px]">DAY No.</th><th rowspan="3" class="bg-slate-900 text-white min-w-[120px]">DATE</th>${columns.map(col => `<th colspan="6" class="bg-amber-600 text-white border-l border-amber-500">${col}</th>`).join('')}</tr><tr>${columns.map(() => `<th colspan="3" class="bg-amber-500 text-white border-l border-amber-400">To Day</th><th colspan="3" class="bg-amber-700 text-white border-l border-amber-600">To Date</th>`).join('')}</tr><tr>${columns.map(() => `<th class="bg-slate-200 text-slate-700 text-[8px]">PLAN</th><th class="bg-slate-200 text-slate-700 text-[8px]">ACTUAL</th><th class="bg-slate-200 text-slate-700 text-[8px] border-r">DIFF</th><th class="bg-slate-300 text-slate-700 text-[8px]">PLAN</th><th class="bg-slate-300 text-slate-700 text-[8px]">ACTUAL</th><th class="bg-slate-300 text-slate-700 text-[8px] border-r">DIFF</th>`).join('')}</tr>`;
+
+            let startDate = new Date(2026, 0, 5);
+            let bodyHtml = '';
+            for(let i=1; i<=78; i++) {
+                let currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + (i-1));
+                let dateStr = `${String(currentDate.getDate()).padStart(2, '0')}/${String(currentDate.getMonth() + 1).padStart(2, '0')}/${currentDate.getFullYear() + 543}`;
+                bodyHtml += `<tr class="hover:bg-amber-50"><td class="font-bold border-r">${i}</td><td class="font-bold border-r">${dateStr}</td>${Array(36).fill('<td class="border-r editable-field">0.00</td>').join('')}</tr>`;
+            }
+            body.innerHTML = bodyHtml;
+            footer.innerHTML = `<tr><td colspan="2" class="bg-slate-900 text-white">Target</td>${Array(36).fill('<td class="editable-field">0.00</td>').join('')}</tr>`;
+        }
+        // ฟังก์ชันหลักในการคำนวณค่า Diff ในตาราง
+function calculateDiff(row, startIndex) {
+    const cells = row.querySelectorAll('td');
+    
+    // ตาราง RSC (Section 3) และ KBE (Section 4) จะมีโครงสร้าง Plan, Actual, Diff เรียงกัน
+    const planVal = parseFloat(cells[startIndex].innerText.replace(/,/g, '')) || 0;
+    const actualVal = parseFloat(cells[startIndex + 1].innerText.replace(/,/g, '')) || 0;
+    
+    // คำนวณ Diff (Actual - Plan) 
+    // หมายเหตุ: ถ้าคุณต้องการ Plan - Actual ให้สลับตำแหน่งกันครับ
+    const diffVal = actualVal - planVal;
+    
+    // แสดงผลในช่อง Diff (ช่องที่ 3 นับจากจุดเริ่ม)
+    const diffCell = cells[startIndex + 2];
+    diffCell.innerText = diffVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    
+    // เปลี่ยนสีตัวอักษรตามค่า Diff
+    if (diffVal > 0) {
+        diffCell.style.color = '#1d4ed8'; // สีน้ำเงิน (เกินเป้า)
+    } else if (diffVal < 0) {
+        diffCell.style.color = '#dc2626'; // สีแดง (ต่ำกว่าเป้า)
+    } else {
+        diffCell.style.color = '#64748b'; // สีเทา (เท่าทุน)
+    }
+}
+
+// ฟังก์ชันดักจับการพิมพ์ (Live Update)
+function setupTableListeners(tableBodyId, columnsCount) {
+    const body = document.getElementById(tableBodyId);
+    if (!body) return;
+
+    body.addEventListener('input', (e) => {
+        if (!e.target.classList.contains('editable-field')) return;
+
+        const row = e.target.closest('tr');
+        const cellIndex = Array.from(row.children).indexOf(e.target);
+        
+        // ข้ามช่องลำดับและวันที่ (index 0, 1)
+        if (cellIndex < 2) return;
+
+        // หาจุดเริ่มต้นของกลุ่มข้อมูล (Group of 3: Plan, Actual, Diff)
+        // สูตร: (index ปัจจุบัน - 2) หารด้วย 3 แล้วปัดเศษทิ้ง แล้วคูณ 3 กลับ + 2
+        const groupStart = Math.floor((cellIndex - 2) / 3) * 3 + 2;
+        
+        calculateDiff(row, groupStart);
+        
+        // (Optional) สั่งอัปเดตกราฟแบบ Real-time ถ้าต้องการ
+        // debounce(updateVisualsFromData, 1000)(); 
+    });
+}
+
+        // --- ส่วนที่ 2: ฟังก์ชันบันทึกและโหลดข้อมูล (Firebase) ---
+
+        function saveAllData() {
+            const allFields = document.querySelectorAll('.editable-field');
+            const dataToSave = {};
+            allFields.forEach((field, index) => {
+                dataToSave[`f_${index}`] = field.innerText;
+            });
+            firebase.database().ref('dashboard_v2').update(dataToSave).then(() => {
+                alert("บันทึกข้อมูลสำเร็จ!");
+            });
+        }
+
+        function loadSavedData() {
+            firebase.database().ref('dashboard_v2').once('value').then((snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    const allFields = document.querySelectorAll('.editable-field');
+                    allFields.forEach((field, index) => {
+                        if (data[`f_${index}`] !== undefined) field.innerText = data[`f_${index}`];
+                    });
+                    createComparisonCharts(); 
+                    createKBECharts();
+                    updateVisualsFromData();
+                }
+            });
+        }
+
+        // --- ส่วนที่ 3: เริ่มต้นระบบเมื่อโหลดหน้าเว็บ ---
+
+        window.onload = function() { 
+            generateSection3Grid(); 
+            generateSection4Grid(); 
+            setupTableListeners('grid-body-3', 108); // สำหรับตาราง RSC
+            setupTableListeners('grid-body-4', 36);  // สำหรับตาราง KBE
+            updateDateDisplay(); 
+            applyDayColors(); 
+            renderKPITable();
+            createTrendCharts();
+            // โหลดข้อมูลจาก Firebase และแสดงผล
+            loadSavedData();
+        };
+    </script>
+
+    <script src="https://www.gstatic.com/firebasejs/9.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.0/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDYT8lUutFWAWkvZAWMGwOfsNDeCHiV_Cw",
+            authDomain: "production-dashboard-rsc2.firebaseapp.com",
+            databaseURL: "https://production-dashboard-rsc2-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "production-dashboard-rsc2",
+            storageBucket: "production-dashboard-rsc2.appspot.com",
+            messagingSenderId: "1005927702155",
+            appId: "1:1005927702155:web:1a81bb23a2def17c86be8e"
+        };
+        firebase.initializeApp(firebaseConfig);
+    </script>
+
+    <div id="login-modal" class="fixed inset-0 bg-slate-900/90 flex items-center justify-center z-[100] hidden">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-96 text-center">
+            <i class="fa-solid fa-lock text-emerald-600 text-4xl mb-4"></i>
+            <h2 class="text-xl font-bold mb-4">Admin Authentication</h2>
+            <input type="password" id="admin-pass" class="w-full border-2 p-2 rounded-lg mb-4 text-center" placeholder="ใส่รหัสผ่าน">
+            <button onclick="checkAuth()" class="w-full bg-emerald-600 text-white py-2 rounded-lg font-bold">ยืนยัน</button>
+            <button onclick="closeLogin()" class="mt-2 text-slate-400 text-sm">ยกเลิก</button>
+        </div>
+    </div>
+</body>
+</html>
+</body>
+<div id="login-modal" class="fixed inset-0 bg-slate-900/90 flex items-center justify-center z-[100] hidden">
+    <div class="bg-white p-8 rounded-2xl shadow-2xl w-96 text-center">
+        <i class="fa-solid fa-lock text-emerald-600 text-4xl mb-4"></i>
+        <h2 class="text-xl font-bold mb-4">Admin Authentication</h2>
+        <input type="password" id="admin-pass" class="w-full border-2 p-2 rounded-lg mb-4 text-center" placeholder="ใส่รหัสผ่านเพื่อแก้ไข">
+        <button onclick="checkAuth()" class="w-full bg-emerald-600 text-white py-2 rounded-lg font-bold">เข้าสู่โหมดแก้ไข</button>
+        <button onclick="closeLogin()" class="mt-2 text-slate-400 text-sm">ยกเลิก</button>
+    </div>
+</div>
+</html>
